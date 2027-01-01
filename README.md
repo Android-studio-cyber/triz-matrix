@@ -1,5 +1,7 @@
 # Матрица противоречий ТРИЗ
 
+[![Deploy to GitHub Pages](https://github.com/Android-studio-cyber/triz-matrix/actions/workflows/pages.yml/badge.svg)](https://github.com/Android-studio-cyber/triz-matrix/actions/workflows/pages.yml)
+
 Интерактивная матрица разрешения технических противоречий Г.С. Альтшуллера
 (редакция 1971 года): **39 инженерных параметров, 40 приёмов изобретательства**,
 приёмы разделения физических противоречий. Статическая страница без сборки
