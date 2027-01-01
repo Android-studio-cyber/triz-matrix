@@ -1,4 +1,4 @@
-/* Матрица противоречий ТРИЗ: ядро (данные, таблица, панель приёмов).
+/* Матрица противоречий ТРИЗ: ядро (данные, таблица, панель приёмов, зависимые списки).
    Данные: data/triz-data.js (window.TRIZ_DATA), генерируется scripts/build_data.py.
    События и запуск: assets/app-ui.js. */
 (function () {
@@ -47,12 +47,37 @@
   }
 
   function buildSelects() {
-    [selImprove, selWorsen].forEach(function (sel) {
-      sel.appendChild(new Option("Не выбрано", ""));
-      D.parameters.forEach(function (p) {
-        sel.appendChild(new Option(p.id + ". " + p.name, String(p.id)));
-      });
+    selImprove.appendChild(new Option("Не выбрано", ""));
+    D.parameters.forEach(function (p) {
+      selImprove.appendChild(new Option(p.id + ". " + p.name, String(p.id)));
     });
+    rebuildWorsenOptions();
+  }
+
+  /* Список «ухудшается» зависит от выбранного «улучшаем»: остаются только
+     параметры с заполненной ячейкой. forceValue сохраняет значение и для
+     пустой ячейки (клик по ячейке, ссылка #m, «Поменять местами») — такой
+     пункт получает пометку и остаётся единственным «неактуальным» в списке.
+     Без forceValue неактуальное текущее значение сбрасывается. */
+  function rebuildWorsenOptions(forceValue) {
+    var i = Number(selImprove.value);
+    var cur = forceValue != null ? String(forceValue) : selWorsen.value;
+    selWorsen.textContent = "";
+    selWorsen.appendChild(new Option("Не выбрано", ""));
+    D.parameters.forEach(function (p) {
+      if (!i || D.matrix[cellKey(i, p.id)]) {
+        selWorsen.appendChild(new Option(p.id + ". " + p.name, String(p.id)));
+      }
+    });
+    if (cur && i && !D.matrix[cellKey(i, Number(cur))]) {
+      if (forceValue != null) {
+        var note = Number(cur) === i ? " — физическое противоречие" : " — типовых приёмов нет";
+        selWorsen.appendChild(new Option(cur + ". " + paramById[Number(cur)].name + note, cur));
+      } else {
+        cur = "";
+      }
+    }
+    selWorsen.value = cur;
   }
 
   function buildTable() {
@@ -123,7 +148,7 @@
     opts = opts || {};
     state.selected = cellKey(i, j);
     selImprove.value = String(i);
-    selWorsen.value = String(j);
+    rebuildWorsenOptions(j);
     table.querySelectorAll("td.selected").forEach(function (td) { td.classList.remove("selected"); });
     var td = table.querySelector('td[data-i="' + i + '"][data-j="' + j + '"]');
     if (td) {
@@ -252,7 +277,8 @@
     $: $, table: table, wrap: wrap, selImprove: selImprove, selWorsen: selWorsen,
     filterInput: filterInput, filterStatus: filterStatus, panel: panel, scrim: scrim,
     banner: banner, bannerText: bannerText, state: state,
-    el: el, cellKey: cellKey, buildSelects: buildSelects, buildTable: buildTable,
+    el: el, cellKey: cellKey, buildSelects: buildSelects, rebuildWorsenOptions: rebuildWorsenOptions,
+    buildTable: buildTable,
     selectCell: selectCell, principleCard: principleCard, openPrinciplePanel: openPrinciplePanel,
     openPanel: openPanel, closePanel: closePanel
   };
