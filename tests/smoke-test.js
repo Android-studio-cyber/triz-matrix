@@ -1,4 +1,4 @@
-/* Смоук-тест страницы матрицы ТРИЗ: 28 проверок на jsdom.
+/* Смоук-тест страницы матрицы ТРИЗ: 29 проверок на jsdom.
    Сам поднимает локальный HTTP-сервер, загружает index.html со скриптами
    и гоняет проверки данных, таблицы и интерфейса.
    Запуск: npm install jsdom && node tests/smoke-test.js
@@ -82,6 +82,7 @@ async function main() {
   const D = window.TRIZ_DATA;
   const C = window.TrizCore;
   const $ = (id) => document.getElementById(id);
+  const disp = (el) => window.getComputedStyle(el).display;
   const fire = (el, type) => el.dispatchEvent(new window.Event(type, { bubbles: true }));
   const click = (el) => el.click();
   const cellBtn = (i, j) => document.querySelector('td[data-i="' + i + '"][data-j="' + j + '"] .cell');
@@ -118,9 +119,9 @@ async function main() {
   check(12, "29 значков * в таблице",
     document.querySelectorAll("#matrixTable .disputed-mark").length === 29);
 
-  /* Взаимодействие: 13–28 */
+  /* Взаимодействие: 13–29 */
   click(cellBtn(14, 1));
-  check(13, "клик по ячейке открывает панель", $("panel").hidden === false);
+  check(13, "клик по ячейке открывает панель", $("panel").hidden === false && disp($("panel")) !== "none");
   check(14, "в панели столько карточек, сколько приёмов в ячейке",
     $("panelBody").querySelectorAll(".p-card").length === ids141.length);
   check(15, "списки выбора отражают ячейку (14 / 1)",
@@ -129,7 +130,8 @@ async function main() {
     "получено " + window.location.hash);
 
   document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  check(17, "Esc закрывает панель", $("panel").hidden === true);
+  check(17, "Esc закрывает панель", $("panel").hidden === true && disp($("panel")) === "none",
+    "display=" + disp($("panel")));
 
   click(cellBtn(5, 5));
   const diagNote = $("panelBody").textContent.indexOf("физическое противоречие") !== -1;
@@ -189,7 +191,7 @@ async function main() {
     "подсвечено " + hlCount);
   click($("principleBannerClear"));
   check(25, "сброс подсветки убирает баннер и метки",
-    $("principleBanner").hidden === true &&
+    $("principleBanner").hidden === true && disp($("principleBanner")) === "none" &&
     document.querySelectorAll("#matrixTable .cell.has-principle").length === 0);
 
   click($("tabbtn-separation"));
@@ -211,6 +213,12 @@ async function main() {
   check(28, "ссылка #p=1 открывает приём «Дробление»",
     $("panel").hidden === false && $("panelTitle").textContent === "Приём 1" &&
     $("panelBody").textContent.indexOf("Дробление") !== -1);
+
+  click(cellBtn(14, 1));
+  click($("panelClose"));
+  check(29, "кнопка «Закрыть» скрывает панель и подложку",
+    $("panel").hidden === true && disp($("panel")) === "none" && disp($("scrim")) === "none",
+    "panel display=" + disp($("panel")) + ", scrim display=" + disp($("scrim")));
 
   finish();
 
