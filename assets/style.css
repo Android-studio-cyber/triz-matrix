@@ -42,6 +42,10 @@
 
 * { box-sizing: border-box; }
 
+/* Авторские display (flex у #panel и .banner) перебивают UA-стиль [hidden],
+   поэтому скрытие через атрибут hidden закрепляем явно. */
+[hidden] { display: none !important; }
+
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 
