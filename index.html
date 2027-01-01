@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Матрица противоречий ТРИЗ - интерактивная таблица Альтшуллера</title>
+  <meta name="description" content="Интерактивная матрица противоречий ТРИЗ: 39 инженерных параметров, 40 приёмов Альтшуллера, приёмы разрешения физических противоречий.">
+  <script>
+    (function () {
+      var t = localStorage.getItem("triz-theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="data/triz-data.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">ТРИЗ</span>
+      <div class="brand-text">
+        <h1>Матрица противоречий</h1>
+        <p class="tagline">39 параметров, 40 приёмов Альтшуллера</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button role="tab" id="tabbtn-matrix" aria-controls="tab-matrix" aria-selected="true" data-tab="matrix">Матрица</button>
+      <button role="tab" id="tabbtn-principles" aria-controls="tab-principles" aria-selected="false" data-tab="principles">Приёмы</button>
+      <button role="tab" id="tabbtn-separation" aria-controls="tab-separation" aria-selected="false" data-tab="separation">Физические противоречия</button>
+      <button role="tab" id="tabbtn-help" aria-controls="tab-help" aria-selected="false" data-tab="help">Справка</button>
+    </nav>
+    <button id="themeToggle" class="ghost" type="button" aria-label="Переключить тему">Тема</button>
+  </header>
+
+  <main>
+    <section id="tab-matrix" role="tabpanel" aria-labelledby="tabbtn-matrix">
+      <div class="controls">
+        <div class="field">
+          <label for="selImprove">Хочу улучшить</label>
+          <select id="selImprove"></select>
+        </div>
+        <div class="field">
+          <label for="selWorsen">При этом ухудшается</label>
+          <select id="selWorsen"></select>
+        </div>
+        <div class="field grow">
+          <label for="filterInput">Фильтр параметров</label>
+          <input id="filterInput" type="search" placeholder="Например: вес, скорость, надёжность" autocomplete="off">
+        </div>
+        <button id="resetBtn" class="ghost" type="button">Сбросить</button>
+      </div>
+
+      <div id="principleBanner" class="banner" hidden>
+        <span id="principleBannerText"></span>
+        <button id="principleBannerClear" class="ghost" type="button">Показать все ячейки</button>
+      </div>
+
+      <p class="legend">
+        Строки: улучшаемый параметр. Столбцы: ухудшаемый параметр.
+        В ячейке: номера приёмов, которые чаще всего разрешали это противоречие.
+        Нажмите на ячейку, чтобы прочитать приёмы. Значком <span class="disputed-mark" aria-hidden="true">*</span> отмечены ячейки, расходящиеся между источниками.
+      </p>
+
+      <div class="matrix-wrap" id="matrixWrap">
+        <table id="matrixTable" aria-label="Матрица противоречий: строки - улучшаемый параметр, столбцы - ухудшаемый параметр"></table>
+      </div>
+      <p class="hint" id="filterStatus" role="status"></p>
+    </section>
+
+    <section id="tab-principles" role="tabpanel" aria-labelledby="tabbtn-principles" hidden>
+      <div class="controls">
+        <div class="field grow">
+          <label for="principleSearch">Поиск приёма</label>
+          <input id="principleSearch" type="search" placeholder="Название, номер или ключевое слово" autocomplete="off">
+        </div>
+      </div>
+      <div id="principlesGrid" class="principles-grid"></div>
+      <p class="hint" id="principlesStatus" role="status"></p>
+    </section>
+
+    <section id="tab-separation" role="tabpanel" aria-labelledby="tabbtn-separation" hidden>
+      <div class="prose">
+        <h2>Физические противоречия</h2>
+        <p>
+          Техническое противоречие: улучшение одного параметра ухудшает другой (для него работает матрица).
+          Физическое противоречие жёстче: один и тот же элемент должен обладать свойством P и одновременно не-P.
+          Например: шасси должны быть прочными и лёгкими, экран должен быть большим и компактным.
+          Такие противоречия разрешают разделением противоречивых требований: во времени, в пространстве,
+          по условию или между уровнями системы. Ниже - четыре приёма разделения и номера приёмов,
+          которые чаще всего их реализуют.
+        </p>
+      </div>
+      <div id="separationGrid" class="separation-grid"></div>
+    </section>
+
+    <section id="tab-help" role="tabpanel" aria-labelledby="tabbtn-help" hidden>
+      <div class="prose">
+        <h2>Как пользоваться</h2>
+        <ol>
+          <li>Сформулируйте техническое противоречие: «хочу улучшить X, но при этом ухудшается Y».</li>
+          <li>Выберите X и Y в списках над таблицей или найдите их пересечение в самой матрице.</li>
+          <li>В ячейке появятся номера приёмов. Нажмите на неё: откроется панель с расшифровкой, подприёмами и примерами.</li>
+          <li>Приёмы - это направления мысли, а не готовые решения. Переведите их на язык своей задачи.</li>
+          <li>Если ячейка пуста или приёмы не помогли: попробуйте поменять параметры местами, посмотрите вкладку «Физические противоречия» или сформулируйте задачу через идеальный конечный результат.</li>
+        </ol>
+
+        <h2>Что это за таблица</h2>
+        <p>
+          Классическая матрица разрешения технических противоречий Г.С. Альтшуллера (редакция 1971 года):
+          39 инженерных параметров и 40 типовых приёмов изобретательства.
+          В ячейках - приёмы, которые статистически чаще всего применялись изобретателями
+          для разрешения соответствующей пары противоречий. Матрица не гарантирует решение,
+          она сужает поиск. Полный алгоритм АРИЗ - следующий шаг развития проекта.
+        </p>
+
+        <h2>Данные и проверка</h2>
+        <p>
+          Значения ячеек взяты из открытого набора <a href="https://github.com/magery-ai/triz-skill" rel="noopener">magery-ai/triz-skill</a> (лицензия MIT),
+          сверенного по трём независимым копиям: triz40.com, pytriz и таблице Фонда Альтшуллера (1973).
+          29 ячеек расходятся между источниками и помечены значком <span class="disputed-mark" aria-hidden="true">*</span>.
+          Русские названия параметров и приёмов следуют классической терминологии; определения и примеры адаптированы.
+          Подробности: <code>docs/DATA.md</code> в репозитории проекта.
+        </p>
+
+        <h2>Горячие клавиши</h2>
+        <ul>
+          <li>Стрелки - перемещение по ячейкам матрицы.</li>
+          <li>Enter или пробел - открыть приёмы выбранной ячейки.</li>
+          <li>Esc - закрыть панель.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="scrim" hidden></div>
+  <aside id="panel" role="dialog" aria-modal="false" aria-label="Приёмы для выбранного противоречия" hidden>
+    <div class="panel-head">
+      <h2 id="panelTitle">Приёмы</h2>
+      <button id="panelClose" class="ghost" type="button" aria-label="Закрыть панель">Закрыть</button>
+    </div>
+    <div id="panelBody" class="panel-body"></div>
+  </aside>
+
+  <footer class="footer">
+    <p>
+      Данные: <a href="https://github.com/magery-ai/triz-skill" rel="noopener">magery-ai/triz-skill</a> (MIT),
+      сверка по triz40.com и таблице Фонда Альтшуллера.
+      Проект: <a id="repoLink" href="https://github.com/Android-studio-cyber/triz-matrix" rel="noopener">репозиторий на GitHub</a>.
+    </p>
+  </footer>
+</body>
+</html>
