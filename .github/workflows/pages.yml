@@ -6,23 +6,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - uses: actions/setup-python@v5
         with:
@@ -47,17 +41,19 @@ jobs:
           cp -r assets _site/assets
           cp data/triz-data.js _site/data/
           cp docs/DATA.md _site/docs/
+          touch _site/.nojekyll
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      # Публикация в ветку gh-pages: GitHub включает Pages автоматически
+      # при появлении этой ветки. configure-pages с enablement не работает
+      # со встроенным GITHUB_TOKEN («Resource not accessible by integration»).
+      # Ветка служебная (генерируется заново на каждом деплое), поэтому force.
+      - name: Publish to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan gh-pages
+          git rm -rf --quiet .
+          cp -r _site/. .
+          git add -f index.html .nojekyll assets data/triz-data.js docs/DATA.md
+          git commit -m "Публикация сайта из ${GITHUB_SHA:0:7}"
+          git push --force origin gh-pages
