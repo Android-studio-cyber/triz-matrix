@@ -1,4 +1,4 @@
-/* Смоук-тест страницы матрицы ТРИЗ: 29 проверок на jsdom.
+/* Смоук-тест страницы матрицы ТРИЗ: 33 проверки на jsdom.
    Сам поднимает локальный HTTP-сервер, загружает index.html со скриптами
    и гоняет проверки данных, таблицы и интерфейса.
    Запуск: npm install jsdom && node tests/smoke-test.js
@@ -219,6 +219,44 @@ async function main() {
   check(29, "кнопка «Закрыть» скрывает панель и подложку",
     $("panel").hidden === true && disp($("panel")) === "none" && disp($("scrim")) === "none",
     "panel display=" + disp($("panel")) + ", scrim display=" + disp($("scrim")));
+
+  /* Зависимый список «ухудшается»: 30–33. После проверки 29 выбрана ячейка 14-1. */
+  const rowFilled = (i) => {
+    const js = [];
+    for (let j = 1; j <= 39; j++) if (D.matrix[i + "-" + j]) js.push(String(j));
+    return js;
+  };
+  const worsenValues = () => Array.from($("selWorsen").options).map((o) => o.value).filter((v) => v !== "");
+  const filled14 = rowFilled(14);
+  const opts14 = worsenValues();
+  check(30, "список «ухудшается» для 14: только заполненные ячейки (" + filled14.length + ")",
+    opts14.length === filled14.length && opts14.every((v) => filled14.indexOf(v) !== -1),
+    "пунктов " + opts14.length + ", ожидалось " + filled14.length);
+
+  let emptyJ = 0;
+  for (let j = 1; j <= 39; j++) {
+    if (j !== 14 && j !== 5 && !D.matrix["14-" + j] && !D.matrix["5-" + j]) { emptyJ = j; break; }
+  }
+  click(cellBtn(14, emptyJ));
+  const forcedOpt = Array.from($("selWorsen").options).find((o) => o.value === String(emptyJ));
+  check(31, "клик по пустой ячейке сохраняет значение с пометкой «типовых приёмов нет»",
+    $("selWorsen").value === String(emptyJ) && !!forcedOpt &&
+    forcedOpt.textContent.indexOf("типовых приёмов нет") !== -1,
+    "значение «" + $("selWorsen").value + "», пункт " + (forcedOpt ? "есть" : "отсутствует"));
+  C.closePanel();
+
+  $("selImprove").value = "5";
+  fire($("selImprove"), "change");
+  const filled5 = rowFilled(5);
+  const opts5 = worsenValues();
+  check(32, "смена «улучшаем» сбрасывает неактуальное «ухудшается» и перестраивает список",
+    $("selWorsen").value === "" && opts5.length === filled5.length &&
+    opts5.every((v) => filled5.indexOf(v) !== -1),
+    "значение «" + $("selWorsen").value + "», пунктов " + opts5.length + ", ожидалось " + filled5.length);
+
+  click($("resetBtn"));
+  check(33, "сброс возвращает полный список «ухудшается» (40 пунктов)",
+    $("selWorsen").options.length === 40, "пунктов " + $("selWorsen").options.length);
 
   finish();
 
