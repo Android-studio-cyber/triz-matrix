@@ -40,7 +40,7 @@ python3 -m http.server 8000
 
 ```bash
 npm install jsdom
-node tests/smoke-test.js        # сам поднимает сервер и гоняет 28 проверок
+node tests/smoke-test.js        # сам поднимает сервер и гоняет 29 проверок
 ```
 
 ## Структура
@@ -53,7 +53,7 @@ assets/app-ui.js      интерфейс: вкладки, события, фил
 data/triz-data.js     данные (генерируется, не в git, не редактировать вручную)
 data/source/          исходники magery-ai/triz-skill + MIT (скачиваются, не в git)
 scripts/build_data.py генератор данных: RU-терминология, автозагрузка, проверки
-tests/smoke-test.js   смоук-тест страницы на jsdom (28 проверок)
+tests/smoke-test.js   смоук-тест страницы на jsdom (29 проверок)
 docs/DATA.md          происхождение данных, сверка, 29 спорных ячеек
 AGENTS.md             документация для ИИ-агентов: архитектура, журнал работ, правила
 .github/workflows/pages.yml  сборка данных и публикация на GitHub Pages
