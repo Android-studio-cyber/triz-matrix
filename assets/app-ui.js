@@ -1,4 +1,4 @@
-/* Матрица противоречий ТРИЗ: интерфейс (вкладки, события, фильтр, подсветка).
+/* Матрица противоречий ТРИЗ: интерфейс (вкладки, события, фильтр, подсветка, зависимые списки).
    Ядро: assets/app.js (window.TrizCore). */
 (function () {
   "use strict";
@@ -83,7 +83,7 @@
     if (i) {
       table.querySelectorAll('td[data-i="' + i + '"]').forEach(function (n) { n.classList.add("hl"); hlNodes.push(n); });
       var rh = table.querySelector('tbody tr[data-i="' + i + '"] th');
-      if (rh) { rh.classList.add("hl"); hlNodes.push(rh); }
+      if (rh) { rh.classList.add("hl"); hlNodes.push(n); }
     }
     if (j) {
       table.querySelectorAll('td[data-j="' + j + '"]').forEach(function (n) { n.classList.add("hl"); hlNodes.push(n); });
@@ -159,12 +159,13 @@
       var rowhead = e.target.closest(".rowhead");
       if (rowhead) {
         selImprove.value = rowhead.closest("tr").dataset.i;
+        C.rebuildWorsenOptions();
         maybeSelectFromControls();
         return;
       }
       var colhead = e.target.closest(".colhead");
       if (colhead) {
-        selWorsen.value = colhead.closest("th").dataset.j;
+        C.rebuildWorsenOptions(colhead.closest("th").dataset.j);
         maybeSelectFromControls();
       }
     });
@@ -196,7 +197,10 @@
       }
     });
 
-    selImprove.addEventListener("change", maybeSelectFromControls);
+    selImprove.addEventListener("change", function () {
+      C.rebuildWorsenOptions();
+      maybeSelectFromControls();
+    });
     selWorsen.addEventListener("change", maybeSelectFromControls);
     filterInput.addEventListener("input", applyFilter);
 
@@ -206,6 +210,7 @@
       clearHighlight();
       selImprove.value = "";
       selWorsen.value = "";
+      C.rebuildWorsenOptions();
       state.selected = null;
       table.querySelectorAll("td.selected").forEach(function (td) { td.classList.remove("selected"); });
       C.closePanel();
